@@ -1,6 +1,8 @@
 # Cursor Bridge
 
-Use your Mac's own trackpad and keyboard on an Android tablet or phone, as if
+English | [Монгол](README.mn.md)
+
+Use your Mac's own trackpad and keyboard on an Android tablet or an iPhone, as if
 they were a real Bluetooth keyboard, mouse and touchpad.
 
 You plug a small ESP32-S3 board into the Mac over USB. The tablet sees the board
@@ -15,13 +17,13 @@ Nothing is installed on the tablet, and no Mac shortcut or setting is changed.
  Mac trackpad + keyboard
           |
           v
- Cursor Bridge.app  --USB serial-->  ESP32-S3  --Bluetooth LE HID-->  Android tablet
+ Cursor Bridge.app  --USB serial-->  ESP32-S3  --Bluetooth LE HID-->  tablet or phone
  (menu bar, event tap)               (firmware)                       (keyboard, mouse,
                                                                        touchpad)
 ```
 
 > Status: early stage. It works today on **macOS 27** (tested on 27.2) with an
-> Android 14 tablet (see [Tested with](#tested-with)), but it has rough edges. Read
+> Android 14 tablet and an iPhone (see [Tested with](#tested-with)), but it has rough edges. Read
 > [Known issues and limitations](#known-issues-and-limitations) before you rely
 > on it.
 
@@ -33,7 +35,9 @@ Nothing is installed on the tablet, and no Mac shortcut or setting is changed.
   Cmd+Tab and other shortcuts. Cmd becomes Android's Meta key, so Android's own
   shortcuts keep working. Media keys (volume, play/pause) work too.
 - **Mac pointer feel.** Pointer motion follows the Mac's own acceleration curve.
-  The app cancels Android's extra pointer acceleration so the two don't stack.
+  The app cancels the device's extra pointer acceleration (Android's, or the
+  iPhone's) so the two don't stack. On iOS, crossing the Mac screen crosses the
+  phone screen.
 - **Smooth two-finger scrolling.** Mac two-finger scrolls reach the tablet as two
   fingers on a virtual touchpad. The tablet scrolls and flings exactly as it does
   with a real touchpad (Android 14 or newer).
@@ -83,13 +87,14 @@ Nothing is installed on the tablet, and no Mac shortcut or setting is changed.
 |---|---|---|
 | Android 14 or newer | Yes (tested) | Yes (tested) |
 | Android 13 or older | Expected to work, not tested | Not tested. The app falls back to wheel scrolling if the device ignores the touchpad |
-| iPadOS / iOS | Works on an iPhone (tested briefly). The pointer needs AssistiveTouch turned on | No. The app switches to wheel scrolling automatically (firmware 12+, detection verified on iPhone) |
+| iPadOS / iOS | Works on an iPhone (tested); iPad not tested. The pointer needs AssistiveTouch turned on | No. The app switches to wheel scrolling automatically (firmware 12+, detection verified on iPhone) |
 | Windows, Linux, ChromeOS | Expected to work as a normal BLE keyboard and mouse, not tested | Not guaranteed. See the touchpad notes below |
 
 ### Tested with
 
 - A Mac with Apple silicon, macOS 27.2
 - An Android 14 tablet (Linux kernel 5.15)
+- An iPhone
 - Waveshare ESP32-S3-Zero
 
 ## Repository layout
@@ -248,7 +253,7 @@ The log is in `~/Library/Logs/CursorBridge.log`.
   - Reports wait in small queues and go out whenever the BLE stack has room.
     Nothing blocks.
   - Pointer motion is coalesced to one report per connection interval. The board
-    asks the device for a 7.5–11.25 ms interval.
+    asks the device for a 7.5 ms interval (an iPhone keeps 30 ms).
   - A watchdog releases held keys if the Mac goes silent for 1.5 s.
 - **HID descriptor.** The descriptor holds these reports:
   1. Keyboard
@@ -286,14 +291,10 @@ python3 tools/esp_test.py type "hello"
 
 Planned, not started yet:
 
-- **Android and iOS/iPadOS from one setup.** Today the defaults are tuned for
-  Android 14 or newer. The goal is for the same board and app to work well on
-  both, which means:
-  - choosing touchpad or wheel scrolling automatically for the connected device
-    (firmware 12; detection verified on Android 14, not yet tested on iOS)
-  - pointer acceleration compensation per system (Android compensation is now
-    switched off for non-Android devices; nothing iOS-specific yet)
-  - documented AssistiveTouch setup for iPhone
+- **Windows 10/11 as the device.** Keyboard and mouse should work; the touchpad
+  needs a valid Precision Touchpad certificate.
+- **iPad.** Not tested. The iOS pointer curve was measured on an iPhone.
+- **A firmware watchdog** that restarts the board when it stops answering.
 - A configurable hotkey.
 - A small settings window instead of `defaults`.
 
@@ -321,6 +322,9 @@ Planned, not started yet:
   certificate (see above).
 - **Not signed with a Developer ID and not notarized.** You have to build the app
   yourself. A downloaded build would be blocked by Gatekeeper.
+- **The board can hang.** Rarely, the firmware stops answering while its USB
+  port stays visible; the 1200-baud reset does not work then. Unplug the board
+  and plug it in again. The app reconnects by itself.
 - **Reflashing is fiddly.** It needs the 1200-baud reset, and the board
   sometimes stays in the ROM bootloader until a watchdog reset.
 
@@ -331,7 +335,7 @@ Planned, not started yet:
 - **Mac system gestures still go to the Mac.** In tablet mode, three- and
   four-finger swipes (Mission Control, switching desktops) are not captured.
   They act on the Mac and are not forwarded. Pinch is forwarded.
-- **Pinch is new and not yet tested on the tablet.** Android 14 classifies
+- **Pinch works only on touchpad devices (Android).** Android 14 classifies
   touchpad pinches as pinch gestures; apps that do not handle them will not
   zoom. A very long pinch runs out of touchpad and starts a new pinch.
 - **Some keys are not forwarded.** fn/Globe is ignored, because macOS uses it
@@ -349,7 +353,9 @@ Planned, not started yet:
 - **Pointer acceleration compensation assumes Android defaults.** It undoes
   Android's default pointer velocity curve (low 500, high 3000, acceleration 3)
   at the default pointer speed. On devices or OEM skins with other values, or
-  with a changed pointer speed, the feel will differ.
+  with a changed pointer speed, the feel will differ. On iOS it uses a curve
+  measured by eye on an iPhone at the default Tracking Speed; a different
+  Tracking Speed, or an iPad, will feel different (tune `iosPointerScale`).
 - **Wheel mode is jumpy.** On Android, mouse-wheel scrolling has its own
   acceleration, and BLE delivers reports in batches. Wheel mode (used on Android
   13 and older, and on iOS) can still jump. Touchpad mode avoids this on Android
@@ -370,9 +376,6 @@ Planned, not started yet:
   tablet mode is toggled again. A non-Android system that reads those reports
   (Windows, desktop Linux) gets Android's compensation curves. Set
   `touchpadScroll` or `linearizePointer` to false to override.
-- **Occasional latency spikes.** With an 11.25 ms connection interval, about 1%
-  of reports arrive 65–80 ms late. This is Bluetooth scheduling on the device
-  side.
 
 ### Touchpad descriptor
 

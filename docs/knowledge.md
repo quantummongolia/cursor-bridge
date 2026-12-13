@@ -3,7 +3,7 @@
 Facts learned while building Cursor Bridge that the code does not explain on
 its own. Each entry says what was observed and what the design does about it.
 Test hardware: an Apple silicon Mac on macOS 27.2, an Android 14 tablet
-(Linux 5.15), a Waveshare ESP32-S3-Zero.
+(Linux 5.15), an iPhone, a Waveshare ESP32-S3-Zero.
 
 ## Android input
 
@@ -85,6 +85,10 @@ Test hardware: an Apple silicon Mac on macOS 27.2, an Android 14 tablet
   against it and shows as a periodic hitch. Firmware 13 also asks for the 2M
   PHY and raises TX power to 15 dBm, to cut air time and retransmissions.
   The test tablet stayed on the 1M PHY.
+  An iPhone accepted the 2M PHY but kept a 30 ms interval: Apple's accessory
+  guidelines want a minimum that is a multiple of 15 ms and a maximum at least
+  15 ms above it (or both 15 ms). The source now falls back to Apple-compatible
+  requests when 7.5 ms is refused; not yet verified on a device.
 - **Touch reports are coalesced.** A finger move that is still waiting in the
   queue is replaced by the newer one, so scrolling never queues up latency.
   Touch-downs and lifts are always sent.
@@ -114,6 +118,11 @@ Test hardware: an Apple silicon Mac on macOS 27.2, an Android 14 tablet
   firmware builds with `ARDUINO_USB_MODE=0` and `ARDUINO_USB_CDC_ON_BOOT=1`.
 - **First connection prompt.** macOS asks to allow a new USB accessory the
   first time; until the user allows it, the port does not appear.
+- **The firmware can hang.** Once, after hours of idle, the board stopped
+  answering: the USB port stayed enumerated, but status pings, the 1200-baud
+  touch and esptool all got no data. Unplugging and plugging it back in fixed
+  it, and the app reconnected by itself. Cause unknown; a task watchdog that
+  reboots the board would recover without a replug.
 - **Reflash path.** 1200-baud touch, upload to the bootloader port, then
   `--after watchdog-reset`. A plain hard reset can leave the chip in ROM.
   The `flash-and-install` skill has the full sequence.
@@ -169,6 +178,6 @@ Test hardware: an Apple silicon Mac on macOS 27.2, an Android 14 tablet
 
 ## Not yet verified
 
-- iOS/iPadOS (including the per-device scroll heuristic above), Android 13 or older, Windows, Linux and ChromeOS as the
-  controlled device.
+- iPadOS, Android 13 or older, Windows, Linux and ChromeOS as the controlled
+  device.
 - macOS 13 to 26 (the app targets 13 but was only run on 27).
