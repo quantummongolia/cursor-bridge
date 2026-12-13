@@ -212,7 +212,7 @@ SIGN_IDENTITY="My Signing Name" ./build.sh install
 | Key | Default | Утга |
 |---|---|---|
 | `pointerScale` | 1.0 | Pointer-ын зайны үржүүлэгч |
-| `iosPointerScale` | 1.0 | Touchpad дэмждэггүй төхөөрөмжийн (iOS) pointer-ын зайны үржүүлэгч, дэлгэцийн харьцаат хөдөлгөөн дээр нэмэгдэнэ |
+| `iosPointerScale` | 2.5 | Touchpad дэмждэггүй төхөөрөмжийн (iOS) pointer-ын зайны үржүүлэгч, дэлгэцийн харьцаат хөдөлгөөн дээр нэмэгдэнэ |
 | `iosWheelSubdivisions` | 1 | Тэдгээр төхөөрөмж дээрх нэг notch-ийн wheel unit (iOS high-resolution multiplier-ийг үл тоодог) |
 | `iosInvertScroll` | true | Тэдгээр төхөөрөмж өөрсдөө natural scrolling хийдэг тул wheel-ийн чиглэлийг эргүүлнэ |
 | `linearizePointer` | true | Төхөөрөмжийн pointer хурдатгалыг тэглэнэ: Android-ын муруй, эсвэл iOS дээр хэмжсэн муруй дээр нэмээд хөдөлгөөнийг Mac-ын дэлгэцтэй харьцаатай болгоно |
@@ -251,7 +251,7 @@ Log нь `~/Library/Logs/CursorBridge.log`-д бий.
   - Report-ууд жижиг queue-д хүлээж, BLE stack-д зай гармагц явна. Юу ч
     блоклогдохгүй.
   - Pointer-ын хөдөлгөөнийг connection interval бүрт нэг report болгон
-    нэгтгэнэ. Самбар төхөөрөмжөөс 7.5 ms interval хүсдэг (iPhone 30 ms хэвээр үлддэг).
+    нэгтгэнэ. Самбар төхөөрөмжөөс 7.5 ms interval хүсдэг; iPhone 15 ms дээр тогтдог.
   - Mac 1.5 секунд чимээгүй болвол watchdog дарагдсан товчнуудыг суллана.
 - **HID descriptor.** Descriptor дараах report-уудтай:
   1. Keyboard

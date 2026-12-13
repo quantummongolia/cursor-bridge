@@ -64,7 +64,8 @@ Test hardware: an Apple silicon Mac on macOS 27.2, an Android 14 tablet
   end, saturating at the fast end). The app turns Mac motion into a wanted
   speed in percent of the Mac screen width per second and sends the count rate
   iOS maps to that speed, so crossing the Mac screen crosses the phone screen
-  and only the Mac's own curve remains. `iosPointerScale` multiplies on top.
+  and only the Mac's own curve remains. `iosPointerScale` multiplies on top;
+  2.5 felt right on the test iPhone (pure screen proportion felt too slow).
   Readings were by eye (about 5% each); re-measure if a different Tracking
   Speed is set or for an iPad.
   The iPhone appears to ignore the wheel resolution multiplier and scrolls a
@@ -87,8 +88,9 @@ Test hardware: an Apple silicon Mac on macOS 27.2, an Android 14 tablet
   The test tablet stayed on the 1M PHY.
   An iPhone accepted the 2M PHY but kept a 30 ms interval: Apple's accessory
   guidelines want a minimum that is a multiple of 15 ms and a maximum at least
-  15 ms above it (or both 15 ms). The source now falls back to Apple-compatible
-  requests when 7.5 ms is refused; not yet verified on a device.
+  15 ms above it (or both 15 ms). Firmware 14 falls back to Apple-compatible
+  requests (11.25–26.25 ms, then 15/15 ms) when 7.5 ms is refused; the iPhone
+  then settled on 15 ms.
 - **Touch reports are coalesced.** A finger move that is still waiting in the
   queue is replaced by the newer one, so scrolling never queues up latency.
   Touch-downs and lifts are always sent.

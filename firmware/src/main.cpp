@@ -19,7 +19,7 @@
 #include <NimBLEHIDDevice.h>
 
 static const char*   kDeviceName = "Cursor Bridge";
-static const uint8_t kFwVersion  = 13;
+static const uint8_t kFwVersion  = 14;
 // Touchpad (two-finger scroll) collection. Off until it is proven on the tablet.
 #ifndef ENABLE_TOUCHPAD
 #define ENABLE_TOUCHPAD 1

@@ -38,7 +38,7 @@ final class InputCapture {
     var pointerScale = 1.0
     /// For devices that ignore the touchpad (iOS): pointer multiplier, and whether to
     /// flip wheel direction (iOS applies its own natural scrolling on top of the Mac's).
-    var iosPointerScale = 1.0
+    var iosPointerScale = 2.5
     var iosInvertScroll = true
     /// iOS ignores the high-resolution wheel multiplier and scrolls a full step per
     /// wheel unit, so send whole notches there.

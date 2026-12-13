@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func applySettings() {
         let d = UserDefaults.standard
         capture.pointerScale = d.object(forKey: "pointerScale") as? Double ?? 1.0
-        capture.iosPointerScale = d.object(forKey: "iosPointerScale") as? Double ?? 1.0
+        capture.iosPointerScale = d.object(forKey: "iosPointerScale") as? Double ?? 2.5
         capture.iosWheelSubdivisions = d.object(forKey: "iosWheelSubdivisions") as? Double ?? 1
         capture.iosInvertScroll = d.object(forKey: "iosInvertScroll") as? Bool ?? true
         capture.linearizePointer = d.object(forKey: "linearizePointer") as? Bool ?? true

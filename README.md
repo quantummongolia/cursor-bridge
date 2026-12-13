@@ -213,7 +213,7 @@ There is no settings window. The app reads these keys at launch from the
 | Key | Default | Meaning |
 |---|---|---|
 | `pointerScale` | 1.0 | Pointer distance multiplier |
-| `iosPointerScale` | 1.0 | Pointer distance multiplier for devices without touchpad support (iOS), on top of the screen-proportional mapping |
+| `iosPointerScale` | 2.5 | Pointer distance multiplier for devices without touchpad support (iOS), on top of the screen-proportional mapping |
 | `iosWheelSubdivisions` | 1 | Wheel units per notch on those devices (iOS ignores the high-resolution multiplier) |
 | `iosInvertScroll` | true | Flip wheel direction on those devices, which apply their own natural scrolling |
 | `linearizePointer` | true | Cancel the device's pointer acceleration: Android's curve, or on iOS a measured curve plus scaling so motion is proportional to the Mac screen |
@@ -253,7 +253,7 @@ The log is in `~/Library/Logs/CursorBridge.log`.
   - Reports wait in small queues and go out whenever the BLE stack has room.
     Nothing blocks.
   - Pointer motion is coalesced to one report per connection interval. The board
-    asks the device for a 7.5 ms interval (an iPhone keeps 30 ms).
+    asks the device for a 7.5 ms interval; an iPhone settles on 15 ms.
   - A watchdog releases held keys if the Mac goes silent for 1.5 s.
 - **HID descriptor.** The descriptor holds these reports:
   1. Keyboard
