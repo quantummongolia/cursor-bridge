@@ -1,0 +1,21 @@
+# PlatformIO
+firmware/.pio/
+firmware/.vscode/
+
+# Mac app build output
+mac/build/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Signing material: never commit certificates or keys
+*.p12
+*.pem
+*.key
+
+# Local agent settings
+.claude/settings.local.json
